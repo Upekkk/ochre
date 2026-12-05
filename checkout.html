@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout — OCHRE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Caveat:wght@400;500;600;700&family=Inter:wght@300;400;500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --clay:#C96F4A;
+    --clay-deep:#8B3A22;
+    --cream:#F2EBDC;
+    --cream-2:#E6DCC6;
+    --slate:#3F3A35;
+    --slate-deep:#262220;
+    --ink:#2B2520;
+    --ash:#A8A29E;
+    --serif:'Instrument Serif',Georgia,serif;
+    --hand:'Caveat',cursive;
+    --sans:'Inter',system-ui,sans-serif;
+    --mono:'Courier Prime',monospace;
+    --pad:clamp(20px,5vw,64px);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--cream);color:var(--ink);
+    font-family:var(--sans);font-size:16px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;min-height:100vh;
+  }
+  
+  .grain{
+    position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.4;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  }
+
+  .nav{
+    border-bottom:1px dashed rgba(43,37,32,.2);
+    padding:20px var(--pad);display:flex;justify-content:center;
+    background:rgba(242,235,220,.86);backdrop-filter:blur(12px);
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--serif);font-size:24px;letter-spacing:.06em;
+    text-decoration:none;color:var(--ink);
+  }
+  .logo-mark{width:28px;height:28px;color:var(--clay)}
+  .logo-mark svg{width:100%;height:100%}
+
+  .checkout-wrapper{
+    flex:1;max-width:1000px;margin:0 auto;padding:60px var(--pad);
+    width:100%;display:grid;grid-template-columns:1.2fr 1fr;gap:60px;
+    align-items:start;
+  }
+  @media (max-width:800px){
+    .checkout-wrapper{grid-template-columns:1fr;gap:40px;}
+  }
+
+  .demo-notice{
+    background:var(--cream-2);border:1px dashed var(--clay);
+    padding:24px;margin-bottom:40px;border-radius:4px;position:relative;
+  }
+  .demo-notice::after{
+    content:'demo model';position:absolute;top:-12px;left:20px;
+    background:var(--clay);color:var(--cream);
+    font-family:var(--mono);font-size:10px;letter-spacing:.15em;
+    text-transform:uppercase;padding:4px 8px;border-radius:2px;
+  }
+  .demo-notice h2{
+    font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 8px;color:var(--ink);
+  }
+  .demo-notice p{margin:0;font-size:14.5px;color:var(--slate);line-height:1.5;}
+  .demo-notice em{
+    font-family:var(--hand);font-size:20px;color:var(--clay-deep);
+    display:block;margin-top:12px;font-style:normal;transform:rotate(-1deg);
+  }
+
+  .form-section{margin-bottom:40px;}
+  .form-section h3{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--clay-deep);
+    border-bottom:1px solid rgba(43,37,32,.2);padding-bottom:10px;margin:0 0 20px;
+  }
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+  .form-row.full{grid-template-columns:1fr;}
+  .input-group{display:flex;flex-direction:column;gap:6px;}
+  .input-group label{font-size:12px;color:var(--slate);}
+  .input-group input{
+    background:transparent;border:0;border-bottom:1px solid rgba(43,37,32,.3);
+    padding:10px 0;font-family:var(--sans);font-size:15px;
+    color:var(--ink);outline:none;transition:border-color .3s;
+  }
+  .input-group input:focus{border-bottom-color:var(--clay);}
+  .input-group input::placeholder{color:var(--ash);font-size:14px;}
+
+  .pay-btn{
+    width:100%;padding:20px;background:var(--ash);color:rgba(43,37,32,.4);
+    border:0;border-radius:999px;font-family:var(--mono);font-size:12px;
+    letter-spacing:.16em;text-transform:uppercase;cursor:not-allowed;margin-top:10px;
+    display:flex;justify-content:center;align-items:center;gap:10px;position:relative;
+  }
+  .pay-btn::before{content:'🔒';font-size:14px;}
+  .btn-hint{
+    text-align:center;font-family:var(--hand);font-size:18px;
+    color:var(--ash);margin-top:12px;
+  }
+
+  .summary{
+    background:rgba(255,255,255,.3);border:1px solid rgba(43,37,32,.1);
+    padding:30px;border-radius:4px;position:sticky;top:40px;
+  }
+  .summary h3{
+    font-family:var(--serif);font-weight:400;font-size:22px;
+    margin:0 0 20px;border-bottom:1px dashed rgba(43,37,32,.2);padding-bottom:14px;
+  }
+  .summary-line{
+    display:flex;justify-content:space-between;
+    font-size:14px;color:var(--slate);margin-bottom:12px;
+  }
+  .summary-line.total{
+    font-family:var(--serif);font-size:20px;color:var(--ink);
+    margin-top:20px;padding-top:16px;border-top:1px dashed rgba(43,37,32,.2);
+  }
+  .empty-cart{
+    font-family:var(--hand);font-size:22px;color:var(--clay-deep);
+    text-align:center;margin:20px 0;
+  }
+  .back-link{
+    display:inline-block;margin-top:20px;font-family:var(--mono);
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--slate);text-decoration:none;border-bottom:1px solid var(--slate);
+  }
+  .back-link:hover{color:var(--clay);border-color:var(--clay);}
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav class="nav">
+  <a href="index.html" class="logo">
+    <span class="logo-mark">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <ellipse cx="20" cy="20" rx="16" ry="16"/>
+          <ellipse cx="20" cy="20" rx="12" ry="12"/>
+          <ellipse cx="20" cy="20" rx="8" ry="8"/>
+          <ellipse cx="20" cy="20" rx="4" ry="4"/>
+          <circle cx="20" cy="20" r="1.5" fill="currentColor" stroke="none"/>
+        </g>
+      </svg>
+    </span>
+    OCHRE
+  </a>
+</nav>
+
+<main class="checkout-wrapper">
+  
+  <!-- Left Side: Form -->
+  <div>
+    <div class="demo-notice">
+      <h2>This is a design concept.</h2>
+      <p>You are currently viewing a portfolio mockup of an e-commerce checkout. This page is for demonstration purposes only and is not connected to a real payment processor.</p>
+      <em>No data is stored, and no card will be charged.</em>
+    </div>
+
+    <form onsubmit="event.preventDefault();">
+      
+      <div class="form-section">
+        <h3>Contact Information</h3>
+        <div class="form-row full">
+          <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="you@example.com" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Payment Details</h3>
+        <div class="form-row full">
+          <div class="input-group">
+            <label>Name on Card</label>
+            <input type="text" placeholder="Marta Oliveira" required>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="input-group">
+            <label>Card Number</label>
+            <input type="text" placeholder="0000 0000 0000 0000" maxlength="19" oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/(.{4})/g, '$1 ').trim()" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="input-group">
+            <label>Expiry Date</label>
+            <input type="text" placeholder="MM/YY" maxlength="5" oninput="this.value = this.value.replace(/[^0-9]/g, '').replace(/^([2-9])$/, '0$1').replace(/^(1[3-9])$/, '0$1').replace(/^([0-1][0-9])([0-9])$/, '$1/$2')" required>
+          </div>
+          <div class="input-group">
+            <label>CVC</label>
+            <input type="text" placeholder="123" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="pay-btn" disabled>
+        Complete Purchase
+      </button>
+      <div class="btn-hint">checkout disabled — portfolio demo</div>
+
+    </form>
+  </div>
+
+  <!-- Right Side: Order Summary (Now Dynamic) -->
+  <div class="summary">
+    <h3>Order Summary</h3>
+    
+    <!-- This container will be populated by JavaScript -->
+    <div id="dynamic-summary"></div>
+
+    <a href="index.html" class="back-link">← Return to shop</a>
+  </div>
+
+</main>
+
+<script>
+  // 1. We need the product data to match the IDs from the main page
+  const PRODUCTS = [
+    { id:'p1', name:'Ash Cup',       price:48 },
+    { id:'p2', name:'Ochre Vessel',  price:210 },
+    { id:'p3', name:'Silt Bowl',     price:76 },
+    { id:'p4', name:'Ember Pitcher', price:164 },
+    { id:'p5', name:'Quiet Jar',     price:132 },
+    { id:'p6', name:'Dune Tray',     price:98 }
+  ];
+
+  // 2. Grab the cart data saved by index.html
+  const savedCart = JSON.parse(localStorage.getItem('ochre_cart') || '[]');
+  const cart = new Map(savedCart);
+  const summaryContainer = document.getElementById('dynamic-summary');
+
+  // 3. Build the HTML
+  if (cart.size === 0) {
+    summaryContainer.innerHTML = `<div class="empty-cart">Your bag is empty.<br>Nothing to check out yet.</div>`;
+  } else {
+    let total = 0;
+    let html = '';
+
+    cart.forEach((qty, id) => {
+      const product = PRODUCTS.find(p => p.id === id);
+      if (product) {
+        const lineTotal = product.price * qty;
+        total += lineTotal;
+        
+        html += `
+          <div class="summary-line">
+            <span>${product.name} (x${qty})</span>
+            <span>$${lineTotal.toLocaleString('en-US')}</span>
+          </div>
+        `;
+      }
+    });
+
+    // Add Shipping placeholder
+    html += `
+      <div class="summary-line">
+        <span>Shipping</span>
+        <span>Calculated at next step</span>
+      </div>
+    `;
+
+    // Add Total
+    html += `
+      <div class="summary-line total">
+        <span>Subtotal</span>
+        <span>$${total.toLocaleString('en-US')}</span>
+      </div>
+    `;
+
+    summaryContainer.innerHTML = html;
+  }
+</script>
+
+</body>
+</html>
